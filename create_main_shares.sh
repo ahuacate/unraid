@@ -4,7 +4,6 @@ set -euo pipefail
 LIST_FILE="unraid_folderlist.txt"
 
 # Parent folders to KEEP writable at 0775 so apps/Docker can create new sibling subfolders
-# (e.g. Docker containers creating /mnt/user/appdata/<container_name>)
 UNLOCKED_PARENTS=("appdata")
 
 # 0. Sanity checks
@@ -13,8 +12,8 @@ if [[ ! -f "$LIST_FILE" ]]; then
   exit 1
 fi
 
-if [[ ! -d "/mnt/user" ]]; then
-  echo "[ERROR] /mnt/user does not exist. Start the Unraid Array first."
+if ! mountpoint -q "/mnt/user"; then
+  echo "[ERROR] /mnt/user is not mounted. Start the Unraid Array first."
   exit 1
 fi
 
@@ -23,25 +22,25 @@ resolve_tier_path() {
   local tier="$1"
   case "$tier" in
     appdata_nvme)
-      if [[ -d "/mnt/appdata_nvme" ]]; then
+      if mountpoint -q "/mnt/appdata_nvme"; then
         echo "/mnt/appdata_nvme"
-      elif [[ -d "/mnt/cache" ]]; then
+      elif mountpoint -q "/mnt/cache"; then
         echo "/mnt/cache"
       else
         echo "/mnt/user"
       fi
       ;;
     scratch_ssd)
-      if [[ -d "/mnt/scratch_ssd" ]]; then
+      if mountpoint -q "/mnt/scratch_ssd"; then
         echo "/mnt/scratch_ssd"
-      elif [[ -d "/mnt/cache" ]]; then
+      elif mountpoint -q "/mnt/cache"; then
         echo "/mnt/cache"
       else
         echo "/mnt/user"
       fi
       ;;
     cache)
-      if [[ -d "/mnt/cache" ]]; then
+      if mountpoint -q "/mnt/cache"; then
         echo "/mnt/cache"
       else
         echo "/mnt/user"
@@ -57,9 +56,7 @@ resolve_tier_path() {
 echo "Checking storage tiers and fallback targets..."
 for t in array cache appdata_nvme scratch_ssd; do
   resolved="$(resolve_tier_path "$t")"
-  if [[ "$t" == "array" ]]; then
-    echo "  [OK]   $t -> $resolved"
-  elif [[ "$resolved" == "/mnt/$t" ]]; then
+  if [[ "$t" == "array" || "$resolved" == "/mnt/$t" ]]; then
     echo "  [OK]   $t -> $resolved"
   else
     echo "  [WARN] $t -> /mnt/$t not mounted; falling back to $resolved"
@@ -80,8 +77,8 @@ is_unlocked_parent() {
 declare -A PARENTS=()
 ALL_ENTRIES=()
 
-while IFS=',' read -r dir tier desc user group perm; do
-  # Strip any trailing carriage return (\r) in case the file was edited on Windows
+while IFS=',' read -r dir tier desc user group perm || [[ -n "${dir:-}" ]]; do
+  # Strip any trailing carriage return (\r)
   dir="${dir%$'\r'}"
   tier="${tier%$'\r'}"
   user="${user%$'\r'}"
@@ -104,11 +101,13 @@ while IFS=',' read -r dir tier desc user group perm; do
   done
 done < "$LIST_FILE"
 
-# 2. Temporarily unlock existing parent directories so re-running won't hit Permission denied
+# 2. Temporarily unlock existing parent directories (safe on fresh run)
 for key in "${!PARENTS[@]}"; do
   IFS='|' read -r pdir pbase <<< "$key"
   target="$pbase/$pdir"
-  [[ -d "$target" ]] && chmod 0775 "$target"
+  if [[ -d "$target" ]]; then
+    chmod 0775 "$target"
+  fi
 done
 
 # 3. Create all folders on their resolved tier path with listed owner/group/permissions
