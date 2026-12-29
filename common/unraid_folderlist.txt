@@ -1,1 +1,123 @@
+# Combined Unraid folder list (/mnt/user/<dir>)
+# Arg line: dir,tier,description,user,group,permissions
+# Tiers:
+#   array       = Spinning HDD Array (Standard Shares)
+#   fast_cache  = 2x 1TB NVMe RAID 1 -> Array (Mover)
+#   fast_shares = Dedicated 500GB NVMe (appdata_nvme, Secondary: None)
+#   fast_temp   = Enterprise SSD (scratch_ssd -> Array or None)
+# Note: Personal shares (lloyd, patchara) are managed separately in create_user_shares.sh
 
+# ==========================================
+# STANDARD SHARES (Spinning Array)
+# ==========================================
+audio,array,Audiobook & podcast,nobody,users,0775
+audio/audiobooks,array,Audiobooks,nobody,users,0775
+audio/podcasts,array,Podcasts,nobody,users,0775
+
+backup,array,Backup storage,nobody,users,0775
+
+books,array,Book & magazine,nobody,users,0775
+books/comics,array,Comics,nobody,users,0775
+books/ebooks,array,Ebooks,nobody,users,0775
+books/magazines,array,Magazines,nobody,users,0775
+
+cloudstorage,array,Cloud data storage,nobody,users,0775
+
+docker,array,Docker backups/cfg,nobody,users,0775
+docker/backup,array,Docker backups,nobody,users,0775
+docker/compose,array,Docker compose,nobody,users,0775
+
+git,array,Git storage,nobody,users,0775
+music,array,Music library,nobody,users,0775
+openvpn,array,OpenVPN files,nobody,users,0775
+photo,array,Photo library,nobody,users,0775
+
+proxmox,array,Proxmox backups,nobody,users,0775
+proxmox/backup,array,Proxmox backup,nobody,users,0775
+
+sshkey,array,SSH key storage,nobody,users,0775
+
+video,array,Video library,nobody,users,0775
+video/cctv,array,CCTV archive,nobody,users,0775
+video/cctv/video,array,CCTV archive video,nobody,users,0775
+video/cctv/audio,array,CCTV archive audio,nobody,users,0775
+video/cctv/photo,array,CCTV archive photo,nobody,users,0775
+video/cctv/snapshot,array,CCTV archive snap,nobody,users,0775
+video/documentary,array,Documentaries,nobody,users,0775
+video/documentary/series,array,Doc series,nobody,users,0775
+video/documentary/movies,array,Doc movies,nobody,users,0775
+video/homevideo,array,Home videos,nobody,users,0775
+video/movies,array,Movies,nobody,users,0775
+video/musicvideo,array,Music videos,nobody,users,0775
+video/pron,array,Pron,nobody,users,0775
+video/series,array,TV series,nobody,users,0775
+
+# ==========================================
+# FAST SHARES (Dedicated 500GB NVMe: appdata_nvme)
+# ==========================================
+appdata,fast_shares,Application configs,nobody,users,0775
+appdata/docker,fast_shares,Docker appdata,nobody,users,0775
+appdata/docker/data,fast_shares,Docker app data,nobody,users,0775
+appdata/docker/config,fast_shares,Docker app config,nobody,users,0775
+appdata/docker/var,fast_shares,Docker app var,nobody,users,0775
+
+system,fast_shares,Docker & libvirt img,nobody,users,0775
+domains,fast_shares,VM virtual disks,nobody,users,0775
+
+# ==========================================
+# FAST TEMPORARY (Enterprise SSD: scratch_ssd)
+# ==========================================
+cctv,fast_temp,CCTV live storage,nobody,users,0775
+cctv/audio,fast_temp,CCTV audio,nobody,users,0775
+cctv/video,fast_temp,CCTV video,nobody,users,0775
+cctv/photo,fast_temp,CCTV photo,nobody,users,0775
+cctv/snapshot,fast_temp,CCTV snapshot,nobody,users,0775
+
+downloads,fast_temp,Download folder,nobody,users,0775
+downloads/torrent,fast_temp,Torrent downloads,nobody,users,0775
+downloads/usenet,fast_temp,Usenet downloads,nobody,users,0775
+downloads/unsorted,fast_temp,Unsorted downloads,nobody,users,0775
+downloads/shared,fast_temp,Shared downloads,nobody,users,0775
+
+public,fast_temp,Public autoadd,nobody,users,0775
+public/autoadd,fast_temp,Autoadd root,nobody,users,0775
+public/autoadd/direct_import,fast_temp,Direct import,nobody,users,0775
+public/autoadd/torrent,fast_temp,Torrent watch,nobody,users,0775
+public/autoadd/torrent/manual-movies,fast_temp,Manual movies,nobody,users,0775
+public/autoadd/torrent/manual-series,fast_temp,Manual series,nobody,users,0775
+public/autoadd/torrent/manual-documentary-series,fast_temp,Manual doc series,nobody,users,0775
+public/autoadd/torrent/manual-documentary-movies,fast_temp,Manual doc movies,nobody,users,0775
+public/autoadd/torrent/readarr-books,fast_temp,Readarr books,nobody,users,0775
+public/autoadd/torrent/radarr-movies,fast_temp,Radarr movies,nobody,users,0775
+public/autoadd/torrent/lidarr-music,fast_temp,Lidarr music,nobody,users,0775
+public/autoadd/torrent/whisparr-pron,fast_temp,Whisparr pron,nobody,users,0775
+public/autoadd/torrent/sonarr-series,fast_temp,Sonarr series,nobody,users,0775
+public/autoadd/torrent/manual-unsorted,fast_temp,Manual unsorted,nobody,users,0775
+public/autoadd/usenet,fast_temp,Usenet watch,nobody,users,0775
+public/autoadd/usenet/manual-movies,fast_temp,Manual movies,nobody,users,0775
+public/autoadd/usenet/manual-series,fast_temp,Manual series,nobody,users,0775
+public/autoadd/usenet/manual-documentary-series,fast_temp,Manual doc series,nobody,users,0775
+public/autoadd/usenet/manual-documentary-movies,fast_temp,Manual doc movies,nobody,users,0775
+public/autoadd/usenet/readarr-books,fast_temp,Readarr books,nobody,users,0775
+public/autoadd/usenet/radarr-movies,fast_temp,Radarr movies,nobody,users,0775
+public/autoadd/usenet/lidarr-music,fast_temp,Lidarr music,nobody,users,0775
+public/autoadd/usenet/whisparr-pron,fast_temp,Whisparr pron,nobody,users,0775
+public/autoadd/usenet/sonarr-series,fast_temp,Sonarr series,nobody,users,0775
+public/autoadd/usenet/manual-unsorted,fast_temp,Manual unsorted,nobody,users,0775
+public/autoadd/tdarr,fast_temp,Tdarr watch,nobody,users,0775
+public/autoadd/tdarr/in_documentary,fast_temp,Tdarr in doc,nobody,users,0775
+public/autoadd/tdarr/in_homevideo,fast_temp,Tdarr in home,nobody,users,0775
+public/autoadd/tdarr/in_unsorted,fast_temp,Tdarr in unsorted,nobody,users,0775
+public/autoadd/tdarr/in_movies,fast_temp,Tdarr in movies,nobody,users,0775
+public/autoadd/tdarr/in_musicvideo,fast_temp,Tdarr in musicvid,nobody,users,0775
+public/autoadd/tdarr/in_pron,fast_temp,Tdarr in pron,nobody,users,0775
+public/autoadd/tdarr/in_series,fast_temp,Tdarr in series,nobody,users,0775
+public/autoadd/tdarr/out_unsorted,fast_temp,Tdarr out unsorted,nobody,users,0775
+
+tmp,fast_temp,Shared temp folder,nobody,users,1777
+
+transcode,fast_temp,Transcode scratch,nobody,users,0775
+transcode/mediaserver,fast_temp,Media server tmp,nobody,users,0775
+transcode/tdarr,fast_temp,Tdarr tmp,nobody,users,0775
+transcode/vidcoderr,fast_temp,Vidcoderr tmp,nobody,users,0775
+transcode/cctv,fast_temp,CCTV tmp,nobody,users,0775
