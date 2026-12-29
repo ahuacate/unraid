@@ -4,7 +4,7 @@
 #   array        = Spinning HDD Array (Disk 1, 16 TB Btrfs)
 #   cache        = Cache pool (2x 1 TB Samsung 990 Pro RAID 1 -> Array via Mover) [unassigned; enable per-share in WebGUI]
 #   appdata_nvme = Dedicated 500 GB NVMe (SanDisk Optimus GX 7100, Secondary: None)
-#   scratch_ssd  = Enterprise SSD (-> Array or None)
+#   scratch_ssd  = Enterprise SSD (-> Array or None) [not yet installed; falls back to /mnt/user]
 # Note: Personal shares are managed separately in create_user_shares.sh
 
 # ==========================================
@@ -15,6 +15,8 @@ audio/audiobooks,array,Audiobooks,nobody,users,0775
 audio/podcasts,array,Podcasts,nobody,users,0775
 
 backup,array,Backup storage,nobody,users,0775
+backup/appdata,array,Appdata backups,nobody,users,0775
+backup/flash,array,Unraid USB backups,nobody,users,0775
 
 books,array,Book & magazine,nobody,users,0775
 books/comics,array,Comics,nobody,users,0775
@@ -28,6 +30,7 @@ docker/backup,array,Docker backups,nobody,users,0775
 docker/compose,array,Docker compose,nobody,users,0775
 
 git,array,Git storage,nobody,users,0775
+isos,array,VM installer ISOs,nobody,users,0775
 music,array,Music library,nobody,users,0775
 openvpn,array,OpenVPN files,nobody,users,0775
 photo,array,Photo library,nobody,users,0775
@@ -79,7 +82,8 @@ downloads/usenet,scratch_ssd,Usenet downloads,nobody,users,0775
 downloads/unsorted,scratch_ssd,Unsorted downloads,nobody,users,0775
 downloads/shared,scratch_ssd,Shared downloads,nobody,users,0775
 
-public,scratch_ssd,Public autoadd,nobody,users,0775
+public,scratch_ssd,Public ,nobody,users,0775
+public/downloads,scratch_ssd,Public Download folder,nobody,users,0775
 public/autoadd,scratch_ssd,Autoadd root,nobody,users,0775
 public/autoadd/direct_import,scratch_ssd,Direct import,nobody,users,0775
 public/autoadd/torrent,scratch_ssd,Torrent watch,nobody,users,0775
