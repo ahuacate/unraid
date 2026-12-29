@@ -5,7 +5,7 @@
 #   fast_cache  = 2x 1TB NVMe RAID 1 -> Array (Mover)
 #   fast_shares = Dedicated 500GB NVMe (appdata_nvme, Secondary: None)
 #   fast_temp   = Enterprise SSD (scratch_ssd -> Array or None)
-# Note: Personal shares (lloyd, patchara) are managed separately in create_user_shares.sh
+# Note: Personal shares are managed separately in create_user_shares.sh
 
 # ==========================================
 # STANDARD SHARES (Spinning Array)
