@@ -27,4 +27,4 @@ curl -fsSL -o unraid_folderlist.txt "[https://raw.githubusercontent.com/](https:
 curl -fsSL -o create_main_shares.sh "[https://raw.githubusercontent.com/](https://raw.githubusercontent.com/)ahuacate/unraid/main/create_main_shares.sh" && \
 bash create_main_shares.sh && \
 cd ~ && rm -rf /tmp/unraid_setup
-````
+```
