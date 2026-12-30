@@ -4,7 +4,7 @@
 #   array        = Spinning HDD Array (first mounted /mnt/disk* or ZFS pool e.g. tank)
 #   cache        = Cache pool (2x 1 TB Samsung 990 Pro RAID 1 -> Array via Mover)
 #   appdata_nvme = Dedicated 500 GB NVMe (SanDisk Optimus GX 7100, Secondary: None)
-#   scratch_ssd  = Enterprise SSD (not yet installed; falls back to cache -> array)
+#   scratch_ssd  = Enterprise SSD (not yet installed; falls back to cache -> array
 # Note: Personal shares are managed separately in create_user_shares.sh
 
 # ==========================================
