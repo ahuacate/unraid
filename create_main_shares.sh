@@ -230,26 +230,43 @@ for key in "${!PARENTS[@]}"; do
   fi
 done
 
-# 5. Write top-level share comments to /boot/config/shares/<share>.cfg
+# 5. Write top-level share comments and storage pool assignments to /boot/config/shares/<share>.cfg
 mkdir -p "$SHARE_CFG_DIR"
 
-echo "Updating share comments..."
+echo "Updating share comments and storage configs..."
 while IFS=',' read -r dir tier desc user group perm || [[ -n "${dir:-}" ]]; do
   dir="${dir%$'\r'}"
+  tier="${tier%$'\r'}"
   desc="${desc%$'\r'}"
 
   # Skip blank lines, comments, and subfolders (only top-level shares have .cfg files)
   [[ -z "$dir" || "$dir" == \#* || "$dir" == */* ]] && continue
 
   cfg_file="$SHARE_CFG_DIR/${dir}.cfg"
-  if [[ -f "$cfg_file" ]]; then
-    if grep -q '^shareComment=' "$cfg_file"; then
-      sed -i "s|^shareComment=.*|shareComment=\"${desc}\"|" "$cfg_file"
-    else
-      echo "shareComment=\"${desc}\"" >> "$cfg_file"
-    fi
+  base_path="$(resolve_tier_path "$tier")"
+  pool_name="$(basename "$base_path")"
+
+  if [[ "$base_path" == "$ARRAY_TARGET" && "$pool_name" =~ ^disk[0-9]+$ ]]; then
+    use_cache="no"
+    cache_pool=""
   else
-    echo "shareComment=\"${desc}\"" > "$cfg_file"
+    use_cache="only"
+    cache_pool="$pool_name"
+  fi
+
+  set_cfg() {
+    local key="$1" val="$2"
+    if [[ -f "$cfg_file" ]] && grep -q "^${key}=" "$cfg_file"; then
+      sed -i "s|^${key}=.*|${key}=\"${val}\"|" "$cfg_file"
+    else
+      echo "${key}=\"${val}\"" >> "$cfg_file"
+    fi
+  }
+
+  set_cfg "shareComment" "$desc"
+  set_cfg "shareUseCache" "$use_cache"
+  if [[ -n "$cache_pool" ]]; then
+    set_cfg "shareCachePool" "$cache_pool"
   fi
 done < "$LIST_FILE"
 
