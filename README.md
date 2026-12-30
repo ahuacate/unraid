@@ -23,7 +23,7 @@ Reads `unraid_folderlist.txt` and builds the main system, media, appdata, downlo
 ### Run directly from GitHub
 ```bash
 mkdir -p /tmp/unraid_setup && cd /tmp/unraid_setup && \
-curl -fsSL -o unraid_folderlist.txt "https://raw.githubusercontent.com/ahuacate/unraid/common/main/unraid_folderlist.txt" && \
+curl -fsSL -o unraid_folderlist.txt "https://raw.githubusercontent.com/ahuacate/unraid/main/common/unraid_folderlist.txt" && \
 curl -fsSL -o create_main_shares.sh "https://raw.githubusercontent.com/ahuacate/unraid/main/create_main_shares.sh" && \
 bash create_main_shares.sh && \
 cd ~ && rm -rf /tmp/unraid_setup
