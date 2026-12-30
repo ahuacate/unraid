@@ -2,6 +2,7 @@
 set -euo pipefail
 
 LIST_FILE="unraid_folderlist.txt"
+SHARE_CFG_DIR="/boot/config/shares"
 
 # Parent folders to KEEP writable at 0775 so apps/Docker can create new sibling subfolders
 UNLOCKED_PARENTS=("appdata")
@@ -179,6 +180,7 @@ while IFS=',' read -r dir tier desc user group perm || [[ -n "${dir:-}" ]]; do
   # Strip any trailing carriage return (\r)
   dir="${dir%$'\r'}"
   tier="${tier%$'\r'}"
+  desc="${desc%$'\r'}"
   user="${user%$'\r'}"
   group="${group%$'\r'}"
   perm="${perm%$'\r'}"
@@ -228,5 +230,28 @@ for key in "${!PARENTS[@]}"; do
   fi
 done
 
+# 5. Write top-level share comments to /boot/config/shares/<share>.cfg
+mkdir -p "$SHARE_CFG_DIR"
+
+echo "Updating share comments..."
+while IFS=',' read -r dir tier desc user group perm || [[ -n "${dir:-}" ]]; do
+  dir="${dir%$'\r'}"
+  desc="${desc%$'\r'}"
+
+  # Skip blank lines, comments, and subfolders (only top-level shares have .cfg files)
+  [[ -z "$dir" || "$dir" == \#* || "$dir" == */* ]] && continue
+
+  cfg_file="$SHARE_CFG_DIR/${dir}.cfg"
+  if [[ -f "$cfg_file" ]]; then
+    if grep -q '^shareComment=' "$cfg_file"; then
+      sed -i "s|^shareComment=.*|shareComment=\"${desc}\"|" "$cfg_file"
+    else
+      echo "shareComment=\"${desc}\"" >> "$cfg_file"
+    fi
+  else
+    echo "shareComment=\"${desc}\"" > "$cfg_file"
+  fi
+done < "$LIST_FILE"
+
 echo ""
-echo "Done. Created ${#ALL_ENTRIES[@]} entries and locked ${#PARENTS[@]} parent directories to 0555."
+echo "Done. Created ${#ALL_ENTRIES[@]} entries, locked ${#PARENTS[@]} parent directories to 0555, and updated share comments."
