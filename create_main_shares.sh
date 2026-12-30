@@ -17,37 +17,133 @@ if ! mountpoint -q "/mnt/user"; then
   exit 1
 fi
 
+# Helper: find the first mounted standard array disk (numeric sort: disk1, disk2, ..., disk10)
+get_array_disk() {
+  local d
+  while IFS= read -r d; do
+    if [[ -n "$d" && -d "$d" ]] && mountpoint -q "$d"; then
+      echo "$d"
+      return 0
+    fi
+  done < <(find /mnt -maxdepth 1 -type d -name 'disk[0-9]*' | sort -V)
+
+  echo ""
+}
+
+# Helper: find a mounted pool by name (case-insensitive)
+find_pool_mount() {
+  local wanted="$1"
+  local lower_wanted="${wanted,,}"
+  local p name
+  for p in /mnt/*; do
+    [[ -d "$p" ]] || continue
+    name="$(basename "$p")"
+    if [[ "${name,,}" == "$lower_wanted" ]] && mountpoint -q "$p"; then
+      echo "$p"
+      return 0
+    fi
+  done
+  echo ""
+}
+
+# Helper: find ZFS pool named "tank" (or any non-disk/non-cache/non-nvme/non-scratch ZFS pool)
+find_zfs_tank() {
+  local tank_mount
+  tank_mount="$(find_pool_mount "tank")"
+  if [[ -n "$tank_mount" ]]; then
+    echo "$tank_mount"
+    return 0
+  fi
+
+  if command -v zpool >/dev/null 2>&1; then
+    local pool lower_pool
+    while IFS= read -r pool; do
+      [[ -z "$pool" ]] && continue
+      lower_pool="${pool,,}"
+      if [[ "$lower_pool" =~ ^disk[0-9]+$ || "$lower_pool" == "cache" || "$lower_pool" == "appdata_nvme" || "$lower_pool" == "scratch_ssd" ]]; then
+        continue
+      fi
+      if [[ -d "/mnt/$pool" ]] && mountpoint -q "/mnt/$pool"; then
+        echo "/mnt/$pool"
+        return 0
+      fi
+    done < <(zpool list -H -o name 2>/dev/null || true)
+  fi
+
+  echo ""
+}
+
+STD_ARRAY_DISK="$(get_array_disk)"
+ZFS_TANK="$(find_zfs_tank)"
+
+# Select target for "array" tier
+ARRAY_TARGET=""
+if [[ -n "$STD_ARRAY_DISK" && -n "$ZFS_TANK" ]]; then
+  echo "Both a standard array disk and a ZFS pool were detected:"
+  echo "  1) Standard Array ($STD_ARRAY_DISK)"
+  echo "  2) ZFS Pool       ($ZFS_TANK)"
+  echo ""
+  while true; do
+    read -r -p "Where should 'array' tier folders be created? [1-2]: " choice < /dev/tty
+    case "$choice" in
+      1)
+        ARRAY_TARGET="$STD_ARRAY_DISK"
+        break
+        ;;
+      2)
+        ARRAY_TARGET="$ZFS_TANK"
+        break
+        ;;
+      *)
+        echo "Please enter 1 or 2."
+        ;;
+    esac
+  done
+  echo ""
+elif [[ -n "$STD_ARRAY_DISK" ]]; then
+  ARRAY_TARGET="$STD_ARRAY_DISK"
+elif [[ -n "$ZFS_TANK" ]]; then
+  ARRAY_TARGET="$ZFS_TANK"
+else
+  echo "[ERROR] Neither a mounted /mnt/disk* array disk nor a ZFS tank pool was found."
+  exit 1
+fi
+
+CACHE_POOL="$(find_pool_mount "cache")"
+APPDATA_POOL="$(find_pool_mount "appdata_nvme")"
+SCRATCH_POOL="$(find_pool_mount "scratch_ssd")"
+
 # Helper: resolve the target mount root for a given tier
 resolve_tier_path() {
   local tier="$1"
   case "$tier" in
     appdata_nvme)
-      if mountpoint -q "/mnt/appdata_nvme"; then
-        echo "/mnt/appdata_nvme"
-      elif mountpoint -q "/mnt/cache"; then
-        echo "/mnt/cache"
+      if [[ -n "$APPDATA_POOL" ]]; then
+        echo "$APPDATA_POOL"
+      elif [[ -n "$CACHE_POOL" ]]; then
+        echo "$CACHE_POOL"
       else
-        echo "/mnt/user"
+        echo "$ARRAY_TARGET"
       fi
       ;;
     scratch_ssd)
-      if mountpoint -q "/mnt/scratch_ssd"; then
-        echo "/mnt/scratch_ssd"
-      elif mountpoint -q "/mnt/cache"; then
-        echo "/mnt/cache"
+      if [[ -n "$SCRATCH_POOL" ]]; then
+        echo "$SCRATCH_POOL"
+      elif [[ -n "$CACHE_POOL" ]]; then
+        echo "$CACHE_POOL"
       else
-        echo "/mnt/user"
+        echo "$ARRAY_TARGET"
       fi
       ;;
     cache)
-      if mountpoint -q "/mnt/cache"; then
-        echo "/mnt/cache"
+      if [[ -n "$CACHE_POOL" ]]; then
+        echo "$CACHE_POOL"
       else
-        echo "/mnt/user"
+        echo "$ARRAY_TARGET"
       fi
       ;;
     array|*)
-      echo "/mnt/user"
+      echo "$ARRAY_TARGET"
       ;;
   esac
 }
@@ -56,7 +152,9 @@ resolve_tier_path() {
 echo "Checking storage tiers and fallback targets..."
 for t in array cache appdata_nvme scratch_ssd; do
   resolved="$(resolve_tier_path "$t")"
-  if [[ "$t" == "array" || "$resolved" == "/mnt/$t" ]]; then
+  if [[ "$t" == "array" ]]; then
+    echo "  [OK]   $t -> $resolved"
+  elif [[ "${resolved,,}" == "/mnt/${t,,}" ]]; then
     echo "  [OK]   $t -> $resolved"
   else
     echo "  [WARN] $t -> /mnt/$t not mounted; falling back to $resolved"
