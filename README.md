@@ -94,7 +94,7 @@ Unraid does not include a built-in trash can for deleted files. To capture delet
 ### Run directly from GitHub
 ```bash
 mkdir -p /tmp/unraid_setup && cd /tmp/unraid_setup && \
-curl -fsSL -o create_main_shares.sh "https://raw.githubusercontent.com/ahuacate/unraid/main/create_user_shares.sh" && \
+curl -fsSL -o create_user_shares.sh "https://raw.githubusercontent.com/ahuacate/unraid/main/create_user_shares.sh" && \
 bash create_user_shares.sh && \
 cd ~ && rm -rf /tmp/unraid_setup
 bash create_user_shares.sh
