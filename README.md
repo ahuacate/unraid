@@ -28,3 +28,29 @@ curl -fsSL -o create_main_shares.sh "https://raw.githubusercontent.com/ahuacate/
 bash create_main_shares.sh && \
 cd ~ && rm -rf /tmp/unraid_setup
 ```
+## Section 2: Unraid Share Cleanup Script
+
+Wipes all top-level Unraid shares listed in `unraid_folderlist.txt` along with their corresponding configuration files on the USB boot flash drive. Designed for resetting a test or clean machine before re-running the share creation script.
+
+> **Warning:** Permanently deletes all matching share folders, their contents, and their Unraid `.cfg` files. Only run this on empty shares or when you do not need to keep any data inside them.
+
+### What It Does
+
+* **Reads `unraid_folderlist.txt` dynamically:** Parses unique top-level share names directly from the CSV list (ignores blank lines, comments, and trailing `\r` characters).
+* **Unlocks protected directories:** Resets any `0555`-locked parent directories back to `0775` before deletion so removal succeeds cleanly.
+* **Removes share folders across drives/pools:** Scans `/mnt/disk[0-9]*`, `/mnt/tank`, `/mnt/cache`, `/mnt/appdata_nvme`, and `/mnt/scratch_ssd` (including capitalised variants) and removes matching share folders.
+* **Deletes share configs:** Removes `/boot/config/shares/<share>.cfg` from the USB boot drive so Unraid resets all share settings and comments.
+* **Skips missing items safely:** Ignores any share folder or `.cfg` file that does not exist without failing.
+
+### Usage
+
+Place the cleanup script in the same directory as `unraid_folderlist.txt` and run:
+
+### Run directly from GitHub
+```bash
+mkdir -p /tmp/unraid_setup && cd /tmp/unraid_setup && \
+curl -fsSL -o unraid_folderlist.txt "https://raw.githubusercontent.com/ahuacate/unraid/main/common/unraid_folderlist.txt" && \
+curl -fsSL -o create_main_shares.sh "https://raw.githubusercontent.com/ahuacate/unraid/main/remove_main_shares.sh" && \
+bash remove_main_shares.sh && \
+cd ~ && rm -rf /tmp/unraid_setup
+```
