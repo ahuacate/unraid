@@ -1,10 +1,10 @@
 # Combined Unraid folder list (/mnt/user/<dir>)
 # Arg line: dir,tier,description,user,group,permissions
 # Tiers (matched to Unraid Main -> Pool Devices):
-#   array        = Spinning HDD Array (Disk 1, 16 TB Btrfs)
-#   cache        = Cache pool (2x 1 TB Samsung 990 Pro RAID 1 -> Array via Mover) [unassigned; enable per-share in WebGUI]
+#   array        = Spinning HDD Array (first mounted /mnt/disk* or ZFS pool e.g. tank)
+#   cache        = Cache pool (2x 1 TB Samsung 990 Pro RAID 1 -> Array via Mover)
 #   appdata_nvme = Dedicated 500 GB NVMe (SanDisk Optimus GX 7100, Secondary: None)
-#   scratch_ssd  = Enterprise SSD (-> Array or None) [not yet installed; falls back to /mnt/user]
+#   scratch_ssd  = Enterprise SSD (not yet installed; falls back to cache -> array)
 # Note: Personal shares are managed separately in create_user_shares.sh
 
 # ==========================================
@@ -22,8 +22,6 @@ books,array,Book & magazine,nobody,users,0775
 books/comics,array,Comics,nobody,users,0775
 books/ebooks,array,Ebooks,nobody,users,0775
 books/magazines,array,Magazines,nobody,users,0775
-
-cloudstorage,array,Cloud data storage,nobody,users,0775
 
 docker,array,Docker backups/cfg,nobody,users,0775
 docker/backup,array,Docker backups,nobody,users,0775
@@ -56,7 +54,12 @@ video/pron,array,Pron,nobody,users,0775
 video/series,array,TV series,nobody,users,0775
 
 # ==========================================
-# FAST SHARES (appdata_nvme)
+# CACHE SHARES (Cache)
+# ==========================================
+cloudstorage,cache,Cloud data storage,nobody,users,0775
+
+# ==========================================
+# APPDATA SHARES (appdata_nvme)
 # ==========================================
 appdata,appdata_nvme,Application configs,nobody,users,0775
 appdata/docker,appdata_nvme,Docker appdata,nobody,users,0775
@@ -82,7 +85,7 @@ downloads/usenet,scratch_ssd,Usenet downloads,nobody,users,0775
 downloads/unsorted,scratch_ssd,Unsorted downloads,nobody,users,0775
 downloads/shared,scratch_ssd,Shared downloads,nobody,users,0775
 
-public,scratch_ssd,Public ,nobody,users,0775
+public,scratch_ssd,Public,nobody,users,0775
 public/downloads,scratch_ssd,Public Download folder,nobody,users,0775
 public/autoadd,scratch_ssd,Autoadd root,nobody,users,0775
 public/autoadd/direct_import,scratch_ssd,Direct import,nobody,users,0775
